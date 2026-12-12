@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#FBF5F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1A1317" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="الحجوزات">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAABwUlEQVR42u3aQQ0AIQxFwYrBFyIRCAaanpsyP8/AkjnBxllbSgtHIDgEh+AQHIJDcAgOwSE4BIcEh+AQHIJDcAgOwSE4BIfgkOAQHIJDcAgOwSE4BIfgEBwSHIJDcAgOwSE4BEfStXJwGBxwwAEHHHDAAQcccMABBxxwwAEHHHDAAYfBAQcccMABBxxwwAEHHHDAMQPH1J/w4IADDjjggAMOB+Tb4fDtcMABBxwuwVyCwWFwGBxwwAEHHHDAAQcccMABBxxwwAEHHHDAAYfBAQccnuw92cMBBxxwOCDfDgcccMABBxxwwAGHwQEHHHDAAQcccMABBxxwwAEHHHDAAQcccBgcBgcccMABx99P9nDAAQcccMABBxxwwAEHHHDAAQccLsHggAMOOOCAAw444IADDjjggAMOOOCAw+CAAw444IADDjjg8GTfCz0ccMABBxxwwAEHHHDAAQcccMDhEswlGBxwwAEHHAYHHHDAAQcccMABBxxwwAEHHHDAAcdEHOocHIJDcAgOwSE4BIfgEByCQ3BIcAgOwSE4BIfgEByCQ3AIDgkOwSE4BIfgEByCQ3AIDsEhwSE4BIfgEByCQ017i/GgcWN7QdwAAAAASUVORK5CYII=">
+<title>سجل الحجوزات</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+html { background: var(--bg); padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); -webkit-text-size-adjust: 100%; }
+:root { color-scheme: light; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+img { max-width: 100%; }
+
+/* Layout: a ledger on a phone. Totals strip on top, then one ruled list of bookings, one action pinned at the bottom. */
+:root {
+  --bg: #FBF5F7;
+  --surface: #FFFFFF;
+  --surface2: #F6EDF0;
+  --fg: #2B1F25;
+  --muted: #76646C;
+  --line: #EADCE1;
+  --accent: #B3245F;
+  --accent-fg: #FFFFFF;
+  --accent-soft: #F9E3EC;
+  --ok: #1D7448;
+  --ok-soft: #E2F3EA;
+  --bad: #B23A25;
+  --bad-soft: #FCE8E3;
+  --overlay: rgba(30, 12, 22, 0.45);
+  --f-display: 'Cairo', 'IBM Plex Sans Arabic', Tahoma, sans-serif;
+  --f-body: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1A1317; --surface: #241A1F; --surface2: #2D2127; --fg: #F4E9ED; --muted: #B39FA7; --line: #3D2E35;
+    --accent: #F06A9C; --accent-fg: #2A0D1A; --accent-soft: #3B1F2C;
+    --ok: #5CCB93; --ok-soft: #1B3327; --bad: #FF8F78; --bad-soft: #3A2420;
+    --overlay: rgba(0, 0, 0, 0.6);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1A1317; --surface: #241A1F; --surface2: #2D2127; --fg: #F4E9ED; --muted: #B39FA7; --line: #3D2E35;
+  --accent: #F06A9C; --accent-fg: #2A0D1A; --accent-soft: #3B1F2C;
+  --ok: #5CCB93; --ok-soft: #1B3327; --bad: #FF8F78; --bad-soft: #3A2420;
+  --overlay: rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--f-body);
+  font-size: 15px;
+  line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 112px;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 640px; margin-inline: auto; display: flex; flex-direction: column; gap: 14px; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bare { background: none; border: 0; padding: 0; width: 100%; text-align: start; display: block; }
+
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding-block: 12px; border-bottom: 1px solid var(--line); }
+.top h1 { margin: 0; font-family: var(--f-display); font-size: 22px; font-weight: 800; line-height: 1.3; text-wrap: balance; }
+.top-actions { display: flex; gap: 8px; }
+
+.btn { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid transparent; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.btn.primary { background: var(--accent); color: var(--accent-fg); }
+.btn.ghost { background: var(--surface); border-color: var(--line); color: var(--fg); }
+.btn.soft { background: var(--accent-soft); color: var(--accent); }
+.btn.danger { background: transparent; color: var(--bad); border-color: var(--line); }
+.btn.sm { min-height: 40px; padding: 0 12px; font-size: 13px; }
+.btn:disabled { opacity: 0.55; cursor: default; }
+.btn svg { flex: none; }
+
+.totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.stat { padding: 12px 14px; min-width: 0; }
+.stat + .stat { border-inline-start: 1px solid var(--line); }
+.stat .lbl { font-size: 12px; color: var(--muted); }
+.stat .val { font-family: var(--f-display); font-weight: 700; font-size: 17px; line-height: 1.4; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.stat.ok .val { color: var(--ok); }
+.stat.bad .val { color: var(--bad); }
+
+.tools { display: flex; flex-direction: column; gap: 10px; }
+.search { position: relative; }
+.search svg { position: absolute; inset-inline-start: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.search input { width: 100%; min-height: 46px; padding: 0 14px; padding-inline-start: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); font-size: 16px; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+
+.list { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.row { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.row + .row { border-top: 1px solid var(--line); }
+.r-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.r-name { font-weight: 600; font-size: 16px; overflow-wrap: anywhere; min-width: 0; }
+.pill { flex: none; font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+.pill.ok { background: var(--ok-soft); color: var(--ok); }
+.pill.bad { background: var(--bad-soft); color: var(--bad); }
+.r-meta { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.bar { height: 6px; border-radius: 3px; background: var(--surface2); overflow: hidden; margin-top: 10px; }
+.bar > i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+.bar.full > i { background: var(--ok); }
+.r-amts { display: flex; flex-wrap: wrap; gap: 2px 8px; font-size: 13px; color: var(--muted); margin-top: 6px; font-variant-numeric: tabular-nums; }
+.r-amts b { color: var(--ok); font-weight: 600; }
+.r-foot { display: flex; }
+
+.empty { padding: 36px 20px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; color: var(--muted); }
+.note { margin: 0; font-size: 12px; color: var(--muted); text-wrap: balance; }
+
+.fab { position: fixed; z-index: 8; left: calc(16px + env(safe-area-inset-left, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); min-height: 54px; padding: 0 22px; border-radius: 999px; border: 0; background: var(--accent); color: var(--accent-fg); font-weight: 700; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22); }
+.fab:disabled { opacity: 0.5; }
+
+.scrim { position: fixed; inset: 0; z-index: 20; background: var(--overlay); display: flex; align-items: flex-end; justify-content: center; }
+.sheet { width: 100%; max-width: 520px; max-height: 92%; overflow-y: auto; background: var(--surface); border-radius: 16px 16px 0 0; padding: 16px; padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 14px; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.sheet-head h2 { margin: 0; font-family: var(--f-display); font-size: 18px; font-weight: 700; text-wrap: balance; }
+.x { width: 40px; height: 40px; border-radius: 10px; border: 0; background: var(--surface2); font-size: 22px; line-height: 1; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label, .sec-title { font-size: 13px; font-weight: 600; color: var(--muted); }
+.field input, .field textarea { width: 100%; min-height: 46px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); font-size: 16px; }
+.field textarea { padding: 10px 12px; min-height: 120px; line-height: 1.6; resize: vertical; }
+.field input[aria-invalid="true"] { border-color: var(--bad); }
+.err { margin: 0; font-size: 13px; color: var(--bad); }
+.hint { margin: 0; font-size: 12px; color: var(--muted); min-height: 1em; font-variant-numeric: tabular-nums; }
+.btns { display: flex; gap: 10px; flex-wrap: wrap; }
+.btns .btn { flex: 1 1 140px; }
+.info { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; background: var(--surface2); border-radius: 10px; padding: 10px 12px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.info span { display: block; color: var(--muted); font-size: 12px; }
+.info b { font-weight: 600; overflow-wrap: anywhere; }
+.confirm { background: var(--bad-soft); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.confirm p { margin: 0; }
+.sec { display: flex; flex-direction: column; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+.sec:first-of-type { border-top: 0; padding-top: 0; }
+.filebtn { position: relative; overflow: hidden; }
+.filebtn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.toast { position: fixed; z-index: 30; left: 50%; transform: translateX(-50%); bottom: calc(86px + env(safe-area-inset-bottom, 0px)); max-width: calc(100% - 32px); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: 14px; text-align: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .scrim:not([hidden]) .sheet { animation: rise 0.18s ease-out; }
+  @keyframes rise { from { transform: translateY(24px); opacity: 0.6; } to { transform: none; opacity: 1; } }
+}
+</style>
+</head>
+<body>
+
+
+<div id="app" dir="rtl" lang="ar">
+  <div class="wrap">
+    <header class="top">
+      <h1>سجل الحجوزات</h1>
+      <div class="top-actions">
+        <button class="btn ghost sm" id="btn-report" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+          تقرير
+        </button>
+        <button class="btn ghost sm" id="btn-backup" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
+          نسخ احتياطي
+        </button>
+      </div>
+    </header>
+
+    <section class="totals" aria-label="الملخص">
+      <div class="stat ok"><div class="lbl">المُحصّل (د.ع)</div><div class="val" id="t-paid">0</div></div>
+      <div class="stat bad"><div class="lbl">المتبقي (د.ع)</div><div class="val" id="t-rem">0</div></div>
+      <div class="stat"><div class="lbl">العدد</div><div class="val" id="t-count">0</div></div>
+    </section>
+
+    <div class="tools">
+      <div class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="بحث بالاسم أو الرقم" aria-label="بحث بالاسم أو الرقم" autocomplete="off">
+      </div>
+      <div class="chips" id="chips">
+        <button class="chip" type="button" data-f="all" aria-pressed="true">الكل</button>
+        <button class="chip" type="button" data-f="due" aria-pressed="false">متبقي</button>
+        <button class="chip" type="button" data-f="paid" aria-pressed="false">مسدد</button>
+      </div>
+    </div>
+
+    <main class="list" id="list" aria-live="polite"></main>
+    <p class="note" id="storage-note"></p>
+  </div>
+
+  <button class="fab" id="fab" type="button" disabled>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    حجز جديد
+  </button>
+
+  <!-- Add / edit -->
+  <div class="scrim" id="sheet-form" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="form-title">
+      <div class="sheet-head"><h2 id="form-title">إضافة حجز جديد</h2><button class="x" type="button" data-close aria-label="إغلاق">×</button></div>
+      <form id="form" novalidate style="display:flex;flex-direction:column;gap:14px">
+        <div class="field"><label for="f-name">اسم العميل</label><input id="f-name" type="text" autocomplete="off"><p class="err" id="e-name" hidden></p></div>
+        <div class="field"><label for="f-phone">رقم الهاتف</label><input id="f-phone" type="tel" inputmode="tel" autocomplete="off"></div>
+        <div class="field"><label for="f-date">تاريخ الحجز</label><input id="f-date" type="date"><p class="err" id="e-date" hidden></p></div>
+        <div class="field"><label for="f-total">المبلغ الكلي</label><input id="f-total" type="text" inputmode="decimal" autocomplete="off"><p class="hint" id="h-total"></p><p class="err" id="e-total" hidden></p></div>
+        <div class="field"><label for="f-paid">المبلغ الواصل (العربون)</label><input id="f-paid" type="text" inputmode="decimal" autocomplete="off"><p class="hint" id="h-paid"></p><p class="err" id="e-paid" hidden></p></div>
+        <div class="btns">
+          <button class="btn primary" id="form-save" type="submit">حفظ</button>
+          <button class="btn ghost" type="button" data-close>إلغاء</button>
+        </div>
+        <div id="del-zone" hidden>
+          <button class="btn danger" id="btn-del" type="button" style="width:100%">حذف هذا الحجز</button>
+          <div class="confirm" id="del-confirm" hidden>
+            <p id="del-text"></p>
+            <div class="btns">
+              <button class="btn primary" id="del-yes" type="button" style="background:var(--bad);color:#fff">حذف نهائي</button>
+              <button class="btn ghost" id="del-no" type="button">تراجع</button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add payment -->
+  <div class="scrim" id="sheet-pay" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pay-title">
+      <div class="sheet-head"><h2 id="pay-title">إضافة دفعة</h2><button class="x" type="button" data-close aria-label="إغلاق">×</button></div>
+      <div class="info" id="pay-info"></div>
+      <form id="pay-form" novalidate style="display:flex;flex-direction:column;gap:14px">
+        <div class="field"><label for="p-amount">مبلغ الدفعة</label><input id="p-amount" type="text" inputmode="decimal" autocomplete="off"><p class="hint" id="h-pay"></p><p class="err" id="e-pay" hidden></p></div>
+        <button class="btn soft" id="pay-full" type="button">تسديد المتبقي كاملاً</button>
+        <div class="btns">
+          <button class="btn primary" type="submit">إضافة</button>
+          <button class="btn ghost" type="button" data-close>إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Backup -->
+  <div class="scrim" id="sheet-backup" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="bk-title">
+      <div class="sheet-head"><h2 id="bk-title">النسخ الاحتياطي</h2><button class="x" type="button" data-close aria-label="إغلاق">×</button></div>
+      <div class="sec">
+        <div class="sec-title">حفظ نسخة</div>
+        <div class="btns">
+          <button class="btn primary" id="bk-save" type="button">حفظ ملف النسخة</button>
+          <button class="btn ghost" id="bk-copy" type="button">نسخ النص</button>
+        </div>
+      </div>
+      <div class="sec">
+        <div class="sec-title">استعادة نسخة</div>
+        <p class="note">الاستعادة تضيف الحجوزات وتحدّث المطابق منها، ولا تحذف شيئاً. ملفات db القديمة من نسخة الأندرويد لا تُفتح هنا.</p>
+        <label class="btn ghost filebtn">اختيار ملف النسخة<input id="bk-file" type="file" accept=".json,.txt,application/json,text/plain"></label>
+        <div class="field"><label for="bk-paste">أو الصق نص النسخة</label><textarea id="bk-paste" dir="ltr"></textarea></div>
+        <button class="btn soft" id="bk-restore" type="button">استعادة من النص</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Report -->
+  <div class="scrim" id="sheet-report" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rp-title">
+      <div class="sheet-head"><h2 id="rp-title">تقرير الحجوزات</h2><button class="x" type="button" data-close aria-label="إغلاق">×</button></div>
+      <p class="note" id="rp-note"></p>
+      <div class="field"><label for="rp-text">نص التقرير</label><textarea id="rp-text" readonly style="min-height:200px"></textarea></div>
+      <div class="btns">
+        <button class="btn primary" id="rp-copy" type="button">نسخ التقرير</button>
+        <button class="btn ghost" id="rp-csv" type="button">حفظ ملف CSV</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  document.documentElement.dir = 'rtl';
+  document.documentElement.lang = 'ar';
+
+  const $ = (id) => document.getElementById(id);
+  const h = (tag, attrs, ...kids) => {
+    const el = document.createElement(tag);
+    for (const k in (attrs || {})) {
+      const v = attrs[k];
+      if (k === 'class') el.className = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), v);
+      else if (v !== false && v != null) el.setAttribute(k, v === true ? '' : v);
+    }
+    kids.forEach((c) => { if (c != null && c !== false) el.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return el;
+  };
+
+  // ---------- helpers ----------
+  const AR = '٠١٢٣٤٥٦٧٨٩', FA = '۰۱۲۳۴۵۶۷۸۹';
+  const normDigits = (s) => String(s || '')
+    .replace(/[٠-٩]/g, (d) => AR.indexOf(d))
+    .replace(/[۰-۹]/g, (d) => FA.indexOf(d))
+    .replace(/[٬,،\s]/g, '').replace('٫', '.');
+  const parseNum = (s) => {
+    const t = normDigits(s);
+    if (t === '' || !/^\d+(\.\d+)?$/.test(t)) return NaN;
+    return parseFloat(t);
+  };
+  const fmt = (n) => Math.round(n).toLocaleString('en-US');
+  const pad = (n) => String(n).padStart(2, '0');
+  const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  const stamp = () => { const d = new Date(); return today() + '_' + pad(d.getHours()) + '-' + pad(d.getMinutes()); };
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const remaining = (c) => Math.max(0, c.totalAmount - c.paidAmount);
+  const isPaid = (c) => c.paidAmount >= c.totalAmount;
+  const norm = (o, id) => ({
+    id: String(id || o.id || newId()),
+    name: String(o.name || ''),
+    phone: String(o.phone || ''),
+    date: String(o.date || ''),
+    totalAmount: Number(o.totalAmount) || 0,
+    paidAmount: Number(o.paidAmount) || 0,
+    createdAt: Number(o.createdAt) || 0
+  });
+
+  let toastTimer = 0;
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.hidden = true; }, 3200);
+  }
+
+  async function copyText(text, fallbackEl) {
+    try { await navigator.clipboard.writeText(text); toast('تم النسخ'); return; } catch (e) { /* fall through */ }
+    if (fallbackEl) { fallbackEl.focus(); fallbackEl.select(); toast('حدّد النص وانسخه يدوياً'); }
+    else toast('تعذّر النسخ');
+  }
+
+  const useCap = (name) => {
+    if (!(window.claude && window.claude.use)) return Promise.resolve(null);
+    return Promise.race([
+      window.claude.use(name).catch(() => null),
+      new Promise((r) => setTimeout(() => r(null), 8000))
+    ]);
+  };
+
+  // ---------- state & storage ----------
+  const LS = 'bookings.v1';
+  let clients = [];
+  let mode = 'loading';          // 'loading' | 'db' | 'local'
+  let loaded = false, stale = false, loadError = false;
+  let col = null, dl = null, chain = Promise.resolve();
+  let filter = 'all', query = '';
+
+  const lsRead = () => { try { const a = JSON.parse(localStorage.getItem(LS) || '[]'); return Array.isArray(a) ? a.map((o) => norm(o, o.id)) : []; } catch (e) { return []; } };
+  const lsWrite = () => { try { localStorage.setItem(LS, JSON.stringify(clients)); } catch (e) { /* ignore */ } };
+
+  function dbWrite(fn) {
+    const run = async () => {
+      try { await fn(); }
+      catch (e) {
+        if (e && e.code === 'unavailable') { await new Promise((r) => setTimeout(r, 500 + Math.random() * 500)); await fn(); }
+        else throw e;
+      }
+    };
+    const p = chain.then(run);
+    chain = p.catch(() => {});
+    return p;
+  }
+  const errMsg = (e) => {
+    const c = e && e.code;
+    if (c === 'invalid_argument') return 'لا يمكن الحفظ: هذا الحساب لا يملك صلاحية التعديل';
+    if (c === 'quota_exceeded') return 'امتلأت مساحة التخزين';
+    return 'تعذّر الحفظ، حاول مرة ثانية';
+  };
+
+  async function saveClient(c, silent) {
+    try {
+      if (mode === 'db') await dbWrite(() => col.doc(c.id).set(c));
+      else {
+        const i = clients.findIndex((x) => x.id === c.id);
+        clients = i < 0 ? [c].concat(clients) : clients.map((x) => (x.id === c.id ? c : x));
+        lsWrite(); if (!silent) render();
+      }
+      return true;
+    } catch (e) { toast(errMsg(e)); return false; }
+  }
+  async function deleteClient(id) {
+    try {
+      if (mode === 'db') await dbWrite(() => col.doc(id).delete());
+      else { clients = clients.filter((x) => x.id !== id); lsWrite(); render(); }
+      return true;
+    } catch (e) { toast(errMsg(e)); return false; }
+  }
+
+  // ---------- derived ----------
+  function visible() {
+    const q = query.trim();
+    return clients
+      .filter((c) => (filter === 'due' ? !isPaid(c) : filter === 'paid' ? isPaid(c) : true))
+      .filter((c) => !q || c.name.includes(q) || c.phone.includes(normDigits(q)) || c.phone.includes(q))
+      .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : b.createdAt - a.createdAt));
+  }
+
+  // ---------- render ----------
+  function rowEl(c) {
+    const pct = c.totalAmount > 0 ? Math.min(100, (c.paidAmount / c.totalAmount) * 100) : 0;
+    const paid = isPaid(c);
+    const meta = h('div', { class: 'r-meta' }, 'التاريخ: ', h('bdi', { text: c.date || '-' }), c.phone ? ' · الهاتف: ' : null, c.phone ? h('bdi', { text: c.phone }) : null);
+    const bar = h('div', { class: 'bar' + (paid ? ' full' : ''), role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(Math.round(pct)), 'aria-label': 'نسبة المسدد' }, h('i', { style: 'width:' + pct + '%' }));
+    const main = h('button', { class: 'bare', type: 'button', 'aria-label': 'تعديل حجز ' + c.name, onclick: () => openForm(c) },
+      h('div', { class: 'r-top' },
+        h('div', { class: 'r-name', text: c.name }),
+        h('span', { class: 'pill ' + (paid ? 'ok' : 'bad'), text: paid ? 'مسدد بالكامل' : 'المتبقي ' + fmt(remaining(c)) })),
+      meta, bar,
+      h('div', { class: 'r-amts' }, h('span', null, 'الواصل ', h('b', { text: fmt(c.paidAmount) })), h('span', { text: 'من ' + fmt(c.totalAmount) + ' د.ع' })));
+    const row = h('article', { class: 'row' }, main);
+    if (!paid) row.appendChild(h('div', { class: 'r-foot' }, h('button', { class: 'btn soft sm', type: 'button', onclick: () => openPay(c) }, 'إضافة دفعة')));
+    return row;
+  }
+
+  function render() {
+    const list = $('list');
+    list.replaceChildren();
+    const waiting = mode === 'loading' || (mode === 'db' && !loaded && !stale && !loadError);
+    const vis = visible();
+
+    $('fab').disabled = mode === 'loading';
+    $('chips').querySelectorAll('.chip').forEach((b) => {
+      const f = b.dataset.f;
+      const n = f === 'all' ? clients.length : clients.filter((c) => (f === 'paid' ? isPaid(c) : !isPaid(c))).length;
+      b.textContent = (f === 'all' ? 'الكل' : f === 'due' ? 'متبقي' : 'مسدد') + ' (' + n + ')';
+      b.setAttribute('aria-pressed', String(filter === f));
+    });
+    $('t-paid').textContent = fmt(vis.reduce((s, c) => s + c.paidAmount, 0));
+    $('t-rem').textContent = fmt(vis.reduce((s, c) => s + remaining(c), 0));
+    $('t-count').textContent = String(vis.length);
+
+    if (waiting) list.appendChild(h('div', { class: 'empty', text: 'جاري التحميل…' }));
+    else if (loadError || (stale && !loaded)) list.appendChild(h('div', { class: 'empty', text: 'تعذّر الوصول إلى البيانات حالياً. تأكد من الاتصال وأعد فتح الصفحة.' }));
+    else if (!clients.length) list.appendChild(h('div', { class: 'empty' }, h('span', { text: 'لا توجد حجوزات مسجلة' }), h('button', { class: 'btn primary', type: 'button', onclick: () => openForm() }, 'إضافة أول حجز')));
+    else if (!vis.length) list.appendChild(h('div', { class: 'empty', text: 'لا توجد نتائج مطابقة' }));
+    else vis.forEach((c) => list.appendChild(rowEl(c)));
+
+    $('storage-note').textContent = mode === 'db'
+      ? 'البيانات محفوظة مع الصفحة وتظهر على أجهزتك عند فتحها بنفس الحساب.'
+      : mode === 'local' ? 'البيانات محفوظة على هذا المتصفح فقط. خذ نسخة احتياطية بشكل دوري.' : '';
+  }
+
+  // ---------- sheets ----------
+  let lastFocus = null;
+  function openSheet(id, focusId) {
+    lastFocus = document.activeElement;
+    $(id).hidden = false;
+    const f = focusId && $(focusId); if (f) setTimeout(() => f.focus(), 30);
+  }
+  function closeSheets() {
+    document.querySelectorAll('.scrim').forEach((s) => { s.hidden = true; });
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) { /* ignore */ } }
+  }
+  document.querySelectorAll('.scrim').forEach((s) => s.addEventListener('click', (e) => { if (e.target === s) closeSheets(); }));
+  document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', closeSheets));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheets(); });
+
+  const showErr = (id, msg) => { const e = $(id); e.hidden = !msg; e.textContent = msg || ''; };
+  const hintFor = (inputId, hintId) => {
+    const v = parseNum($(inputId).value);
+    $(hintId).textContent = !isNaN(v) && v > 0 ? '= ' + fmt(v) + ' د.ع' : '';
+  };
+  [['f-total', 'h-total'], ['f-paid', 'h-paid'], ['p-amount', 'h-pay']].forEach(([i, hh]) => $(i).addEventListener('input', () => hintFor(i, hh)));
+
+  // add / edit
+  let editing = null;
+  function openForm(c) {
+    editing = c || null;
+    $('form-title').textContent = c ? 'تعديل بيانات الحجز' : 'إضافة حجز جديد';
+    $('f-name').value = c ? c.name : '';
+    $('f-phone').value = c ? c.phone : '';
+    $('f-date').value = c ? c.date : today();
+    $('f-total').value = c ? String(c.totalAmount) : '';
+    $('f-paid').value = c ? String(c.paidAmount) : '0';
+    ['e-name', 'e-date', 'e-total', 'e-paid'].forEach((i) => showErr(i, ''));
+    ['f-name', 'f-total', 'f-paid', 'f-date'].forEach((i) => $(i).removeAttribute('aria-invalid'));
+    hintFor('f-total', 'h-total'); hintFor('f-paid', 'h-paid');
+    $('del-zone').hidden = !c; $('del-confirm').hidden = true; $('btn-del').hidden = false;
+    $('form-save').disabled = false;
+    openSheet('sheet-form', c ? null : 'f-name');
+  }
+  $('fab').addEventListener('click', () => openForm());
+
+  $('form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = $('f-name').value.trim();
+    const total = parseNum($('f-total').value);
+    const paidRaw = $('f-paid').value.trim();
+    const paid = paidRaw === '' ? 0 : parseNum(paidRaw);
+    const date = $('f-date').value;
+    let ok = true;
+    const bad = (inp, err, msg) => { showErr(err, msg); $(inp).setAttribute('aria-invalid', 'true'); ok = false; };
+    ['e-name', 'e-date', 'e-total', 'e-paid'].forEach((i) => showErr(i, ''));
+    ['f-name', 'f-total', 'f-paid', 'f-date'].forEach((i) => $(i).removeAttribute('aria-invalid'));
+    if (!name) bad('f-name', 'e-name', 'الاسم مطلوب');
+    if (!date) bad('f-date', 'e-date', 'التاريخ مطلوب');
+    if (isNaN(total) || total <= 0) bad('f-total', 'e-total', 'أدخل مبلغ صحيح أكبر من صفر');
+    if (isNaN(paid) || paid < 0) bad('f-paid', 'e-paid', 'أدخل مبلغ صحيح');
+    else if (!isNaN(total) && paid > total) bad('f-paid', 'e-paid', 'المدفوع لا يمكن أن يتجاوز المبلغ الكلي');
+    if (!ok) return;
+    $('form-save').disabled = true;
+    const c = { id: editing ? editing.id : newId(), name, phone: $('f-phone').value.trim(), date, totalAmount: total, paidAmount: paid, createdAt: editing ? editing.createdAt : Date.now() };
+    const saved = await saveClient(c);
+    $('form-save').disabled = false;
+    if (saved) { closeSheets(); toast(editing ? 'تم حفظ التعديل' : 'تمت إضافة الحجز'); }
+  });
+
+  $('btn-del').addEventListener('click', () => {
+    $('del-text').textContent = 'هل أنت متأكد من حذف حجز "' + editing.name + '"؟';
+    $('btn-del').hidden = true; $('del-confirm').hidden = false;
+  });
+  $('del-no').addEventListener('click', () => { $('del-confirm').hidden = true; $('btn-del').hidden = false; });
+  $('del-yes').addEventListener('click', async () => {
+    if (await deleteClient(editing.id)) { closeSheets(); toast('تم حذف الحجز'); }
+  });
+
+  // payment
+  let paying = null;
+  function openPay(c) {
+    paying = c;
+    $('pay-title').textContent = 'إضافة دفعة - ' + c.name;
+    const cell = (l, v) => h('div', null, h('span', { text: l }), h('b', { text: v }));
+    $('pay-info').replaceChildren(cell('الكلي', fmt(c.totalAmount)), cell('الواصل', fmt(c.paidAmount)), cell('المتبقي', fmt(remaining(c))));
+    $('p-amount').value = ''; showErr('e-pay', ''); $('p-amount').removeAttribute('aria-invalid'); $('h-pay').textContent = '';
+    openSheet('sheet-pay', 'p-amount');
+  }
+  $('pay-full').addEventListener('click', () => { $('p-amount').value = String(remaining(paying)); hintFor('p-amount', 'h-pay'); });
+  $('pay-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const amt = parseNum($('p-amount').value);
+    showErr('e-pay', ''); $('p-amount').removeAttribute('aria-invalid');
+    const fail = (m) => { showErr('e-pay', m); $('p-amount').setAttribute('aria-invalid', 'true'); };
+    if (isNaN(amt) || amt <= 0) return fail('أدخل مبلغ صحيح أكبر من صفر');
+    if (amt > remaining(paying)) return fail('المبلغ أكبر من المتبقي (' + fmt(remaining(paying)) + ')');
+    const ok = await saveClient(Object.assign({}, paying, { paidAmount: paying.paidAmount + amt }));
+    if (ok) { closeSheets(); toast('تمت إضافة الدفعة'); }
+  });
+
+  // ---------- backup ----------
+  const backupText = () => JSON.stringify({ app: 'bookings', version: 1, exportedAt: new Date().toISOString(), clients }, null, 1);
+
+  async function saveFile(filename, data) {
+    if (!dl) { toast('حفظ الملفات غير متاح هنا، استخدم النسخ'); return; }
+    try { const r = await dl.save({ filename, data }); toast(r.status === 'saved' ? 'تم الحفظ' : 'تم'); }
+    catch (e) {
+      const c = e && e.code;
+      if (c === 'declined') return;
+      toast(c === 'host_unavailable' ? 'الحفظ غير متاح في هذا التطبيق، استخدم النسخ' : 'تعذّر حفظ الملف');
+    }
+  }
+
+  async function importText(text) {
+    let obj;
+    try { obj = JSON.parse(text); } catch (e) { toast('النص غير صالح كنسخة احتياطية'); return; }
+    const arr = Array.isArray(obj) ? obj : obj && Array.isArray(obj.clients) ? obj.clients : null;
+    if (!arr) { toast('النص غير صالح كنسخة احتياطية'); return; }
+    let added = 0, skipped = 0;
+    const good = [];
+    arr.forEach((o) => {
+      if (!o || typeof o !== 'object' || !String(o.name || '').trim() || !isFinite(Number(o.totalAmount)) || !isFinite(Number(o.paidAmount))) { skipped++; return; }
+      const c = norm(o, /^[A-Za-z0-9_\-.~:@+]{1,100}$/.test(String(o.id)) && !/^\.+$/.test(String(o.id)) ? String(o.id) : newId());
+      if (!c.date) c.date = today();
+      if (!c.createdAt) c.createdAt = Date.now();
+      good.push(c);
+    });
+    if (mode === 'local') {
+      const map = new Map(clients.map((x) => [x.id, x]));
+      good.forEach((c) => { map.set(c.id, c); added++; });
+      clients = Array.from(map.values()); lsWrite(); render();
+    } else {
+      for (const c of good) { if (await saveClient(c, true)) added++; else { skipped += good.length - added; break; } }
+    }
+    toast('تمت الاستعادة: ' + added + ' حجز' + (skipped ? ' · تخطّي ' + skipped : ''));
+    if (added) closeSheets();
+  }
+
+  $('btn-backup').addEventListener('click', () => { $('bk-paste').value = ''; $('bk-save').hidden = !dl; openSheet('sheet-backup'); });
+  $('bk-save').addEventListener('click', () => saveFile('bookings_backup_' + stamp() + '.json', backupText()));
+  $('bk-copy').addEventListener('click', () => copyText(backupText()));
+  $('bk-restore').addEventListener('click', () => { const t = $('bk-paste').value.trim(); if (!t) { toast('الصق نص النسخة أولاً'); return; } importText(t); });
+  $('bk-file').addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => { importText(String(r.result || '')); e.target.value = ''; };
+    r.onerror = () => toast('تعذّرت قراءة الملف');
+    r.readAsText(f);
+  });
+
+  // ---------- report ----------
+  function reportData() {
+    const vis = visible();
+    const paid = vis.reduce((s, c) => s + c.paidAmount, 0);
+    const rem = vis.reduce((s, c) => s + remaining(c), 0);
+    const lines = ['تقرير الحجوزات الحالية - ' + today(), 'المُحصّل: ' + fmt(paid) + ' د.ع', 'المتبقي: ' + fmt(rem) + ' د.ع', 'العدد: ' + vis.length, ''];
+    vis.forEach((c, i) => {
+      lines.push((i + 1) + '. ' + c.name + (c.phone ? ' (' + c.phone + ')' : ''));
+      lines.push('   الكلي ' + fmt(c.totalAmount) + ' | الواصل ' + fmt(c.paidAmount) + ' | المتبقي ' + fmt(remaining(c)) + ' - ' + (isPaid(c) ? 'مسدد' : 'متبقي'));
+    });
+    return { vis, text: lines.join('\n') };
+  }
+  const csvCell = (v) => '"' + String(v).replace(/"/g, '""') + '"';
+  $('btn-report').addEventListener('click', () => {
+    const r = reportData();
+    $('rp-text').value = r.vis.length ? r.text : 'لا توجد حجوزات في القائمة الحالية.';
+    $('rp-note').textContent = 'التقرير يشمل الحجوزات الظاهرة في القائمة الآن (حسب البحث والتصفية).';
+    $('rp-csv').hidden = !dl;
+    openSheet('sheet-report');
+  });
+  $('rp-copy').addEventListener('click', () => copyText($('rp-text').value, $('rp-text')));
+  $('rp-csv').addEventListener('click', () => {
+    const r = reportData();
+    if (!r.vis.length) { toast('لا توجد حجوزات للتصدير'); return; }
+    const rows = [['الاسم', 'الهاتف', 'التاريخ', 'المبلغ الكلي', 'الواصل', 'المتبقي', 'الحالة']].concat(r.vis.map((c) => [
+      c.name, /^\d+$/.test(c.phone) ? '="' + c.phone + '"' : (c.phone || '-'), c.date, Math.round(c.totalAmount), Math.round(c.paidAmount), Math.round(remaining(c)), isPaid(c) ? 'مسدد' : 'متبقي'
+    ]));
+    const body = rows.map((row, i) => row.map((v, j) => (i > 0 && j === 1 && String(v).startsWith('="') ? v : csvCell(v))).join(',')).join('\r\n');
+    saveFile('bookings_report_' + today() + '.csv', '﻿' + body);
+  });
+
+  // ---------- search & filters ----------
+  $('q').addEventListener('input', (e) => { query = e.target.value; render(); });
+  $('chips').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (b) { filter = b.dataset.f; render(); } });
+
+  const blobDl = {
+    save: async ({ filename, data }) => {
+      const type = filename.endsWith('.csv') ? 'text/csv;charset=utf-8' : 'application/json';
+      const url = URL.createObjectURL(new Blob([data], { type }));
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.style.display = 'none';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      return { status: 'saved' };
+    }
+  };
+
+  // ---------- init ----------
+  render();
+  dl = blobDl;
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* ignore */ }
+  useCap('db').then((db) => {
+    if (db) {
+      mode = 'db';
+      col = db.collection('clients');
+      const t = setTimeout(() => { if (!loaded) { stale = true; render(); } }, 10000);
+      col.onSnapshot((snap) => {
+        loaded = true; stale = false; loadError = false; clearTimeout(t);
+        clients = snap.docs.map((d) => norm(d.data() || {}, d.id));
+        render();
+      }, () => { loadError = true; clearTimeout(t); render(); });
+      render();
+    } else {
+      mode = 'local'; clients = lsRead(); loaded = true; render();
+    }
+  });
+})();
+</script>
+</body>
+</html>
